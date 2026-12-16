@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+    <div class="drop-overlay">📄 Altyazı dosyasını bırakın (.srt / .vtt)</div>
+
+    <header class="header">
+        <img class="logo" src="icons/icon.svg" alt="">
+        <div class="brand">
+            <div class="brand-name">SuperSubtitles <span class="badge" id="version-badge">v1.5</span></div>
+            <div class="brand-sub">Akıllı çift dilli altyazı</div>
+        </div>
+        <button id="btn-start" class="icon-btn" title="Sistemi yeniden başlat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+            </svg>
+        </button>
+    </header>
+
+    <div class="alert" id="stale-alert" hidden>
+        <div class="alert-text">
+            <strong>Sayfa bağlantısı kopmuş</strong>
+            <span>Eklenti güncellendi; altyazıların görünmesi için sayfayı yenileyin.</span>
+        </div>
+        <button class="btn primary" id="btn-reload-tab">Yenile</button>
+    </div>
+
+    <!-- Altyazı kaynağı -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-title">Altyazı <span class="count" id="sub-count">0</span></div>
+            <button id="btn-clear-list" class="link-btn" title="Bu sekmenin altyazı listesini temizle">Listeyi temizle</button>
+        </div>
+        <div class="select-wrap">
+            <select id="sub-selector">
+                <option value="">-- Bekleniyor / Yok --</option>
+            </select>
+        </div>
+        <div class="btn-row">
+            <button id="btn-auto-find" class="btn primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                Sayfayı Tara
+            </button>
+            <label class="btn" title="Bilgisayardan .srt / .vtt yükle">
+                <input type="file" id="srt-upload" class="file-input" accept=".srt,.vtt">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+                Dosya Yükle
+            </label>
+        </div>
+        <div class="drop-hint">veya dosyayı bu pencereye sürükleyip bırakın</div>
+
+        <div class="ai-sub">
+            <button id="btn-ai-sub" class="btn ai" title="Altyazısı olmayan videoyu Gemini ile dinleyip Türkçe altyazı oluşturur">
+                🤖 AI Türkçe Altyazı Oluştur
+            </button>
+            <div class="ai-progress" id="ai-progress" hidden>
+                <div class="ai-bar"><div class="ai-bar-fill" id="ai-bar-fill"></div><div class="ai-bar-head" id="ai-bar-head"></div></div>
+                <div class="ai-progress-text" id="ai-progress-text"></div>
+            </div>
+            <label class="check">
+                <input type="checkbox" id="ai-auto-start">
+                <span>Altyazı yoksa otomatik başlat</span>
+            </label>
+        </div>
+    </section>
+
+    <!-- Görünüm -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-title">Görünüm ve Zamanlama</div>
+        </div>
+
+        <div class="field">
+            <div class="field-head">
+                <span class="field-label">Gecikme</span>
+                <span class="val" id="delay-reset" title="Sıfırla">sıfırla</span>
+            </div>
+            <div class="stepper">
+                <button class="step" data-step="-500">−500</button>
+                <button class="step" data-step="-100">−100</button>
+                <div class="delay-box">
+                    <input type="number" id="delay-input" value="0" step="50">
+                    <span class="unit">ms</span>
+                </div>
+                <button class="step" data-step="100">+100</button>
+                <button class="step" data-step="500">+500</button>
+            </div>
+        </div>
+
+        <div class="field">
+            <div class="field-head">
+                <span class="field-label">Yazı boyutu</span>
+                <span class="val" id="size-val" title="Çift tıkla: varsayılan">2.2vw</span>
+            </div>
+            <input type="range" id="size-slider" min="1" max="5" step="0.1" value="2.2">
+        </div>
+
+        <div class="field">
+            <div class="field-head">
+                <span class="field-label">Konum (alttan)</span>
+                <span class="val" id="pos-val" title="Çift tıkla: varsayılan">12%</span>
+            </div>
+            <input type="range" id="pos-slider" min="0" max="50" step="1" value="12">
+        </div>
+    </section>
+
+    <!-- Çeviri -->
+    <section class="card">
+        <div class="card-head">
+            <div class="card-title">Çeviri Motoru</div>
+        </div>
+
+        <select id="ai-engine" class="hidden-select">
+            <option value="gemini">Gemini AI</option>
+            <option value="google">Google Çeviri</option>
+        </select>
+        <div class="segmented" role="tablist">
+            <button class="seg" data-engine="gemini">✨ Gemini AI<small>bağlama göre</small></button>
+            <button class="seg" data-engine="google">Google Çeviri<small>kelime kelime</small></button>
+        </div>
+
+        <div id="gemini-settings">
+            <div class="key-row">
+                <div class="key-input">
+                    <input type="password" id="gemini-key" placeholder="Gemini API anahtarı" autocomplete="off" spellcheck="false">
+                    <button class="eye" id="toggle-key" title="Göster / gizle">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
+                <button id="btn-test-ai" class="btn">Test Et</button>
+            </div>
+            <div class="key-meta">
+                <span class="status-dot" id="ai-status">Anahtar yok</span>
+                <a href="https://aistudio.google.com/apikey" target="_blank">Ücretsiz anahtar al →</a>
+            </div>
+            <details class="advanced">
+                <summary>Gelişmiş: API adresi</summary>
+                <input type="text" id="gemini-base-url" placeholder="https://generativelanguage.googleapis.com" autocomplete="off" spellcheck="false">
+                <div class="adv-hint">Gemini uyumlu başka bir uç nokta (ör. kendi proxy'niz) kullanmak için. Boş = resmi Gemini API.</div>
+            </details>
+        </div>
+
+        <div class="tip"><span>💡</span><span>Bir kelimeye tıklayınca tüm cümlenin çevirisi üstte görünür.</span></div>
+    </section>
+
+    <!-- Log -->
+    <details class="card" id="log-panel">
+        <summary>
+            <span class="card-title">Kayıt</span>
+            <span class="last-log" id="last-log">Sistem hazır.</span>
+            <span class="chev"></span>
+        </summary>
+        <div class="log-body">
+            <div id="status-box"><div class="log-line">› Sistem hazır.</div></div>
+            <div class="log-foot"><button class="link-btn" id="btn-clear-log">Kaydı temizle</button></div>
+        </div>
+    </details>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+# AI agent / local IDE metadata
+.agents/
+.claude/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Extension packaging outputs & keys
+*.zip
+*.crx
+*.pem

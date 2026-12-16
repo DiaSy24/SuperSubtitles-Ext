@@ -1,0 +1,140 @@
+/* Sayfadaki diğer elementlerle çakışmaması için ID ve Class'lara özel önek (prefix) */
+
+:root {
+    --sub-size: 2.2vw;
+    --sub-bottom: 12%;
+}
+
+#super-sub-overlay {
+    position: absolute;
+    bottom: 12%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 0 10%;
+    box-sizing: border-box;
+    z-index: 2147483647;
+    bottom: var(--sub-bottom) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transition: bottom 0.15s ease;
+}
+
+.html5-video-player #super-sub-overlay.supersub-controls-open {
+    bottom: max(var(--sub-bottom, 12%), 64px) !important;
+}
+
+.super-word {
+    pointer-events: auto;
+    color: white;
+    font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+    font-size: 2.2vw;
+    font-weight: bold;
+    line-height: 1.35;
+    cursor: pointer;
+    user-select: none;
+    margin: 0 0.3vw;
+    text-shadow: 2px 2px 4px #000, -2px -2px 4px #000, 2px -2px 4px #000, -2px 2px 4px #000, 0px 4px 10px rgba(0, 0, 0, 0.8);
+    transition: color 0.1s;
+    font-size: var(--sub-size) !important;
+}
+
+.html5-video-player #super-sub-overlay .super-word {
+    font-size: var(--sub-player-size, var(--sub-size, 2.2vw)) !important;
+}
+
+.super-word:hover {
+    color: #f1c40f;
+}
+
+.html5-video-player.supersub-hide-yt-captions .ytp-caption-window-container {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#super-tooltip {
+    position: fixed;
+    background: #f1c40f;
+    color: #000;
+    font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    display: none;
+    z-index: 2147483647;
+    pointer-events: none;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+    white-space: nowrap;
+}
+
+#super-tooltip.supersub-ai {
+    background: #ffd84d;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(155, 89, 182, 0.85);
+}
+
+/* Kelimeye tıklayınca üstte çıkan tam cümle çevirisi */
+#super-sentence-bar {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 85%;
+    width: max-content;
+    box-sizing: border-box;
+    padding: 0.5em 1.1em;
+    background: rgba(15, 15, 15, 0.88);
+    color: #fff;
+    border-left: 4px solid #f1c40f;
+    border-radius: 8px;
+    font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--sub-size, 2.2vw) * 0.8);
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+    pointer-events: none;
+    z-index: 2147483647;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.html5-video-player #super-sentence-bar {
+    font-size: calc(var(--sub-player-size, var(--sub-size, 2.2vw)) * 0.8);
+}
+
+#super-sentence-bar .supersub-bar-note {
+    margin-top: 0.3em;
+    font-size: 12px;
+    font-weight: normal;
+    color: #e67e22;
+}
+
+#super-sentence-bar.supersub-ai {
+    border-left-color: #9b59b6;
+}
+
+/* AI Türkçe altyazı modu: düz satır ve "hazırlanıyor" bildirimi */
+.super-word.supersub-plain {
+    cursor: default;
+    pointer-events: none;
+}
+
+.super-word.supersub-plain:hover {
+    color: white;
+}
+
+.super-word.supersub-notice {
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.75;
+    font-weight: 600;
+    font-size: calc(var(--sub-size, 2.2vw) * 0.7) !important;
+}
+
+.html5-video-player #super-sub-overlay .super-word.supersub-notice {
+    font-size: calc(var(--sub-player-size, var(--sub-size, 2.2vw)) * 0.7) !important;
+}
